@@ -23,3 +23,9 @@ Thumbs.db
 # Coverage
 coverage/
 */coverage/
+
+# NestJS CLI generated agent skill files
+backend/.agents/
+backend/.claude/
+backend/AGENTS.md
+backend/CLAUDE.md

@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Strategy {
+  MOBILE
+  DESKTOP
+}
+
+enum CheckStatus {
+  SUCCESS
+  FAILED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  sites        Site[]
+}
+
+model Site {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  url           String
+  strategy      Strategy @default(MOBILE)
+  dropThreshold Int      @default(10)
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checks        Check[]
+
+  @@unique([userId, url, strategy])
+}
+
+model Check {
+  id               Int         @id @default(autoincrement())
+  siteId           Int
+  runAt            DateTime    @default(now())
+  status           CheckStatus
+  performanceScore Int?
+  lcpMs            Int?
+  cls              Float?
+  tbtMs            Int?
+  errorMessage     String?
+  site             Site        @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  @@index([siteId, runAt])
+}
